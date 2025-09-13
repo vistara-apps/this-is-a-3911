@@ -1,25 +1,31 @@
-import React from 'react';
+import React from 'react'
 
 const Card = ({ 
   children, 
   variant = 'default', 
   className = '', 
+  onClick,
   ...props 
 }) => {
+  const baseClasses = 'bg-surface rounded-lg overflow-hidden transition-all duration-150'
+  
   const variants = {
-    default: 'bg-surface border border-warm-200 shadow-card',
-    elevated: 'bg-surface border border-warm-200 shadow-modal',
-    featured: 'bg-gradient-to-br from-warm-50 to-surface border border-accent/20 shadow-card ring-1 ring-accent/10'
-  };
+    default: 'border border-gray-200 shadow-card',
+    elevated: 'shadow-modal',
+    featured: 'border-2 border-primary shadow-modal ring-1 ring-primary/20'
+  }
+  
+  const interactiveClasses = onClick ? 'cursor-pointer hover:shadow-modal hover:-translate-y-1' : ''
   
   return (
-    <div 
-      className={`rounded-lg overflow-hidden ${variants[variant]} ${className}`}
+    <div
+      className={`${baseClasses} ${variants[variant]} ${interactiveClasses} ${className}`}
+      onClick={onClick}
       {...props}
     >
       {children}
     </div>
-  );
-};
+  )
+}
 
-export default Card;
+export default Card

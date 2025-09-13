@@ -1,211 +1,296 @@
-import React from 'react';
-import { Users, TrendingUp, Heart, Award } from 'lucide-react';
-import AppShell from '../components/ui/AppShell';
-import Card from '../components/ui/Card';
-import SupplierOnboardingForm from '../components/suppliers/SupplierOnboardingForm';
-import { suppliers } from '../data/mockData';
+import React, { useState } from 'react'
+import { Heart, TrendingUp, Users, MapPin, CheckCircle } from 'lucide-react'
+import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import SupplierOnboardingForm from '../components/ui/SupplierOnboardingForm'
+import { useApp } from '../contexts/AppContext'
 
-const SuppliersPage = () => {
+export default function SuppliersPage() {
+  const { state } = useApp()
+  const [showForm, setShowForm] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+
+  const handleFormSubmit = (formData) => {
+    console.log('Supplier application submitted:', formData)
+    setSubmitted(true)
+    setShowForm(false)
+  }
+
+  const approvedSuppliers = state.suppliers.filter(supplier => supplier.onboardedStatus === 'APPROVED')
+
   return (
-    <AppShell>
-      {/* Hero Section */}
-      <section className="py-12 lg:py-20">
-        <div className="container">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl lg:text-5xl font-bold text-text-primary mb-6">
-              Partner with LocalBox
-            </h1>
-            <p className="text-lg lg:text-xl text-text-secondary mb-12">
-              Join our community of local makers and artisans. Reach new customers, 
-              grow your business, and share your passion with our subscribers.
-            </p>
-          </div>
-        </div>
-      </section>
+    <div className="py-12">
+      <div className="container">
+        {!showForm && !submitted ? (
+          <>
+            {/* Hero Section */}
+            <div className="text-center mb-16">
+              <h1 className="typography-display text-text-primary mb-4">
+                Join Our Community of Local Makers
+              </h1>
+              <p className="typography-body text-text-secondary max-w-3xl mx-auto mb-8">
+                Partner with LocalBox to reach new customers and grow your business. We're looking for passionate artisans and small businesses who create unique, high-quality products.
+              </p>
+              <Button variant="primary" size="lg" onClick={() => setShowForm(true)}>
+                Apply to Become a Partner
+              </Button>
+            </div>
 
-      {/* Benefits Section */}
-      <section className="pb-12 lg:pb-20">
-        <div className="container">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 mb-16">
-            <Card className="text-center p-6">
-              <div className="w-16 h-16 bg-accent rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Users className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="font-semibold text-text-primary mb-2">
-                Reach New Customers
-              </h3>
-              <p className="text-text-secondary text-sm">
-                Connect with thousands of subscribers eager to discover local products.
-              </p>
-            </Card>
-            
-            <Card className="text-center p-6">
-              <div className="w-16 h-16 bg-primary rounded-xl flex items-center justify-center mx-auto mb-4">
-                <TrendingUp className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="font-semibold text-text-primary mb-2">
-                Grow Your Business
-              </h3>
-              <p className="text-text-secondary text-sm">
-                Predictable monthly orders help you plan production and inventory.
-              </p>
-            </Card>
-            
-            <Card className="text-center p-6">
-              <div className="w-16 h-16 bg-warm-600 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Heart className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="font-semibold text-text-primary mb-2">
-                Tell Your Story
-              </h3>
-              <p className="text-text-secondary text-sm">
-                Share your passion and craftsmanship with customers who value authenticity.
-              </p>
-            </Card>
-            
-            <Card className="text-center p-6">
-              <div className="w-16 h-16 bg-green-600 rounded-xl flex items-center justify-center mx-auto mb-4">
-                <Award className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="font-semibold text-text-primary mb-2">
-                Quality Partnership
-              </h3>
-              <p className="text-text-secondary text-sm">
-                We provide marketing support, fair pricing, and timely payments.
-              </p>
-            </Card>
-          </div>
-        </div>
-      </section>
+            {/* Benefits Section */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+              <Card className="p-8 text-center">
+                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <TrendingUp className="w-8 h-8 text-primary" />
+                </div>
+                <h3 className="typography-heading text-text-primary mb-4">Grow Your Sales</h3>
+                <p className="typography-body text-text-secondary">
+                  Reach hundreds of local customers every month who are excited to discover and support local businesses.
+                </p>
+              </Card>
 
-      {/* Current Partners */}
-      <section className="py-12 lg:py-20 bg-warm-50">
-        <div className="container">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-bold text-text-primary mb-4">
-              Meet Our Partners
-            </h2>
-            <p className="text-lg text-text-secondary max-w-2xl mx-auto">
-              Proud to work with amazing local businesses and artisans in our community.
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-4xl mx-auto">
-            {suppliers.map((supplier) => (
-              <Card key={supplier.supplierId} className="p-6">
-                <div className="flex items-start space-x-4">
-                  <div className="w-16 h-16 bg-warm-200 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <span className="text-warm-600 font-bold text-lg">
-                      {supplier.name.charAt(0)}
-                    </span>
+              <Card className="p-8 text-center">
+                <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Heart className="w-8 h-8 text-accent" />
+                </div>
+                <h3 className="typography-heading text-text-primary mb-4">Share Your Story</h3>
+                <p className="typography-body text-text-secondary">
+                  We feature your business story, mission, and craftsmanship in our boxes and marketing materials.
+                </p>
+              </Card>
+
+              <Card className="p-8 text-center">
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Users className="w-8 h-8 text-green-600" />
+                </div>
+                <h3 className="typography-heading text-text-primary mb-4">Build Community</h3>
+                <p className="typography-body text-text-secondary">
+                  Connect with other local makers and participate in community events and collaborations.
+                </p>
+              </Card>
+            </div>
+
+            {/* How It Works */}
+            <div className="mb-16">
+              <h2 className="typography-display text-text-primary text-center mb-12">
+                How Partnership Works
+              </h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div className="text-center">
+                  <div className="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold">
+                    1
                   </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-text-primary mb-1">
-                      {supplier.name}
-                    </h3>
-                    <p className="text-text-secondary text-sm mb-2">
-                      {supplier.location}
-                    </p>
-                    <p className="text-text-secondary text-sm">
-                      {supplier.description}
-                    </p>
-                    <div className="mt-3">
-                      <span className="inline-block bg-accent/10 text-accent px-3 py-1 rounded-full text-xs font-medium">
-                        {supplier.productCategories[0]}
-                      </span>
-                    </div>
+                  <h3 className="font-semibold text-text-primary mb-2">Apply</h3>
+                  <p className="typography-small text-text-secondary">
+                    Submit your application with business details and product samples
+                  </p>
+                </div>
+
+                <div className="text-center">
+                  <div className="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold">
+                    2
+                  </div>
+                  <h3 className="font-semibold text-text-primary mb-2">Review</h3>
+                  <p className="typography-small text-text-secondary">
+                    Our team reviews your application and product quality
+                  </p>
+                </div>
+
+                <div className="text-center">
+                  <div className="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold">
+                    3
+                  </div>
+                  <h3 className="font-semibold text-text-primary mb-2">Onboard</h3>
+                  <p className="typography-small text-text-secondary">
+                    Get access to our supplier portal and list your products
+                  </p>
+                </div>
+
+                <div className="text-center">
+                  <div className="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4 font-bold">
+                    4
+                  </div>
+                  <h3 className="font-semibold text-text-primary mb-2">Featured</h3>
+                  <p className="typography-small text-text-secondary">
+                    Your products are featured in themed boxes and sold to subscribers
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Partner Requirements */}
+            <Card className="mb-16">
+              <div className="p-8">
+                <h2 className="typography-heading text-text-primary mb-6 text-center">
+                  Partner Requirements
+                </h2>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div>
+                    <h3 className="font-semibold text-text-primary mb-4">What We Look For:</h3>
+                    <ul className="space-y-3">
+                      <li className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                        <span className="typography-small text-text-secondary">
+                          Local businesses within 50 miles of delivery area
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                        <span className="typography-small text-text-secondary">
+                          High-quality, handcrafted or artisanal products
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                        <span className="typography-small text-text-secondary">
+                          Ability to fulfill orders reliably and on time
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                        <span className="typography-small text-text-secondary">
+                          Commitment to sustainable and ethical practices
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold text-text-primary mb-4">Partnership Benefits:</h3>
+                    <ul className="space-y-3">
+                      <li className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                        <span className="typography-small text-text-secondary">
+                          Fair wholesale pricing with prompt payments
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                        <span className="typography-small text-text-secondary">
+                          Marketing support and brand storytelling
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                        <span className="typography-small text-text-secondary">
+                          Access to customer feedback and insights
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-3">
+                        <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                        <span className="typography-small text-text-secondary">
+                          Opportunity for exclusive product launches
+                        </span>
+                      </li>
+                    </ul>
                   </div>
                 </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+              </div>
+            </Card>
 
-      {/* Requirements Section */}
-      <section className="py-12 lg:py-20">
-        <div className="container">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl lg:text-4xl font-bold text-text-primary mb-4">
-                Partnership Requirements
+            {/* Current Partners */}
+            <div className="mb-16">
+              <h2 className="typography-heading text-text-primary text-center mb-8">
+                Meet Some of Our Partners
               </h2>
-              <p className="text-lg text-text-secondary">
-                We maintain high standards to ensure the best experience for our subscribers.
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {approvedSuppliers.slice(0, 8).map((supplier) => (
+                  <Card key={supplier.supplierId} className="p-6 text-center">
+                    <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <span className="font-bold text-primary text-lg">
+                        {supplier.name.charAt(0)}
+                      </span>
+                    </div>
+                    <h3 className="font-semibold text-text-primary mb-2">{supplier.name}</h3>
+                    <div className="flex flex-wrap gap-1 justify-center">
+                      {supplier.productCategories.map((category, index) => (
+                        <span 
+                          key={index}
+                          className="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full"
+                        >
+                          {category}
+                        </span>
+                      ))}
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+
+            {/* CTA Section */}
+            <div className="bg-gradient-to-r from-primary to-accent text-white rounded-xl p-12 text-center">
+              <h2 className="text-3xl font-bold mb-4">Ready to Join Our Community?</h2>
+              <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
+                Take the first step towards growing your business and connecting with customers who value local craftsmanship.
+              </p>
+              <Button variant="secondary" size="lg" onClick={() => setShowForm(true)}>
+                Start Your Application
+              </Button>
+            </div>
+          </>
+        ) : submitted ? (
+          <div className="max-w-2xl mx-auto text-center">
+            <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8">
+              <CheckCircle className="w-12 h-12 text-green-600" />
+            </div>
+            <h1 className="typography-display text-text-primary mb-4">
+              Application Submitted!
+            </h1>
+            <p className="typography-body text-text-secondary mb-8">
+              Thank you for your interest in partnering with LocalBox. We've received your application and will review it within 3-5 business days. Our team will contact you at the email address you provided.
+            </p>
+            <div className="space-y-4">
+              <h3 className="font-semibold text-text-primary">What happens next?</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+                <Card className="p-4">
+                  <h4 className="font-medium text-text-primary mb-2">1. Review</h4>
+                  <p className="typography-small text-text-secondary">
+                    Our team reviews your application and product samples
+                  </p>
+                </Card>
+                <Card className="p-4">
+                  <h4 className="font-medium text-text-primary mb-2">2. Interview</h4>
+                  <p className="typography-small text-text-secondary">
+                    If approved, we'll schedule a brief video call to discuss partnership
+                  </p>
+                </Card>
+                <Card className="p-4">
+                  <h4 className="font-medium text-text-primary mb-2">3. Onboarding</h4>
+                  <p className="typography-small text-text-secondary">
+                    Get access to our supplier portal and start listing products
+                  </p>
+                </Card>
+              </div>
+            </div>
+            <div className="mt-8">
+              <Button variant="outline" onClick={() => {setSubmitted(false); setShowForm(false)}}>
+                Back to Partners Page
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div className="text-center mb-8">
+              <h1 className="typography-display text-text-primary mb-4">
+                Apply to Become a Partner
+              </h1>
+              <p className="typography-body text-text-secondary max-w-2xl mx-auto">
+                Tell us about your business and products. We'll review your application and get back to you within 3-5 business days.
               </p>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div>
-                <h3 className="text-xl font-semibold text-text-primary mb-4">
-                  Product Standards
-                </h3>
-                <ul className="space-y-3 text-text-secondary">
-                  <li className="flex items-start">
-                    <span className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    Handmade or small-batch production
-                  </li>
-                  <li className="flex items-start">
-                    <span className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    High-quality materials and craftsmanship
-                  </li>
-                  <li className="flex items-start">
-                    <span className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    Unique or distinctive products
-                  </li>
-                  <li className="flex items-start">
-                    <span className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    Safe, legal, and properly labeled
-                  </li>
-                </ul>
-              </div>
-              
-              <div>
-                <h3 className="text-xl font-semibold text-text-primary mb-4">
-                  Business Requirements
-                </h3>
-                <ul className="space-y-3 text-text-secondary">
-                  <li className="flex items-start">
-                    <span className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    Local business or artisan
-                  </li>
-                  <li className="flex items-start">
-                    <span className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    Reliable production capacity
-                  </li>
-                  <li className="flex items-start">
-                    <span className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    Proper business licensing
-                  </li>
-                  <li className="flex items-start">
-                    <span className="w-2 h-2 bg-accent rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    Commitment to quality and deadlines
-                  </li>
-                </ul>
-              </div>
+            <SupplierOnboardingForm onSubmit={handleFormSubmit} />
+            
+            <div className="text-center mt-8">
+              <Button variant="outline" onClick={() => setShowForm(false)}>
+                Back to Partners Page
+              </Button>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Application Form */}
-      <section className="py-12 lg:py-20 bg-warm-50">
-        <div className="container">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-bold text-text-primary mb-4">
-              Apply to Join LocalBox
-            </h2>
-            <p className="text-lg text-text-secondary max-w-2xl mx-auto">
-              Ready to share your products with our community? Fill out the application below 
-              and we'll review your submission within 3-5 business days.
-            </p>
-          </div>
-          
-          <SupplierOnboardingForm />
-        </div>
-      </section>
-    </AppShell>
-  );
-};
-
-export default SuppliersPage;
+        )}
+      </div>
+    </div>
+  )
+}
